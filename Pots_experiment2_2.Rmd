@@ -1,0 +1,230 @@
+---
+title: "Pots_experiment_2_2"
+output: word_document
+date: "2026-04-07"
+---
+
+```{r}
+datapots <- read.csv("C:/Users/antoi/OneDrive - Université de Lausanne/Bureau/Travail de master/HPLC-MS/Pots_experiment2_2.csv", sep = ",")
+datapots$DS = as.factor(datapots$DS)
+```
+
+
+# Test on Weight  
+```{r}
+boxplot(Weight~Modalities, data = datapots)
+```
+
+```{r}
+shapiro.test(datapots$Weight)
+bartlett.test(Weight ~ Modalities, data = datapots)
+```
+P-value of shapiro test is not smaller than 0.05 meaning that the data are normal
+P-value of bertlett test is bigger than 0.05 meaning that the variance are homogen
+we can then do a ANOVA
+
+```{r}
+aov_res <- aov(Weight ~ Modalities, data = datapots)
+summary(aov_res)
+
+qqnorm(residuals(aov_res)) 
+qqline(residuals(aov_res), col="red")
+
+```
+The reuslt of anova show us that the madoalities impact significantly the weight of the lettuce
+
+We can then test if the difference is only due to the presence of R.solani by creating to group. One with the pathogen and one without. The presence or not of R.solani replace the modalitie. 
+
+```{r}
+aov_res2 <- aov(Weight ~ Infected, data = datapots)
+summary(aov_res2)
+```
+this show that there are a big impact of the presence of the pathogen. And the impact is even higher showing that the presence of R.solani is the best predictor for explaining the wieght in comparison with the modalities. 
+
+We can then creat a new data frame containing only the group that don'r have the pathogen
+```{r}
+datapotsain = datapots[datapots$Infected == "NO", ]
+aov_res3 <- aov(Weight ~ Modalities, data = datapotsain)
+summary(aov_res3)
+```
+There is no more significant effect of the modalities on the weight. Which indicate that the presence of R.solani is the most important to impact the weight. It's also show that the consortium organism did not impact negatively the weight.
+
+```{r}
+datapotsinf = datapots[datapots$Infected == "YES", ]
+aov_res4 <- aov(Weight ~ Modalities, data = datapotsinf)
+summary(aov_res4)
+```
+With this test we can see that there is no effect of the consortium or beneficial organism on plant that was in presence of r.solani. This show that the consoritum is no effective to limite the plant damage.
+
+
+We can also test if there is an impact of the position by looking on the different label
+```{r}
+aov_res5 <- aov(Weight ~ Label, data = datapots)
+summary(aov_res5)
+```
+There is no effect of position that could impact the weight. 
+```{r}
+library(ggplot2)
+
+ggplot(datapots, aes(x = Modalities, y = Weight, fill = Modalities)) +
+  
+  geom_violin(
+    alpha = 0.4,
+    color = "black",
+    width = 0.8
+  ) +
+  
+  geom_boxplot(
+    width = 0.2,
+    color = "black",
+    outlier.shape = 21,
+    outlier.fill = "white",
+    outlier.size = 2
+  ) +
+  
+  labs(
+    x = "Traitements",
+    y = "Weight"
+  ) +
+  
+  theme_bw(base_size = 18) +
+  
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 16,
+      face = "bold"
+    ),
+    
+    axis.title.x = element_text(
+      size = 20,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    
+    axis.title.y = element_text(
+      size = 20,
+      face = "bold"
+    ),
+    
+    legend.position = "none",  # légende inutile, info déjà sur l'axe X
+    
+    panel.grid = element_blank(),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+```
+
+
+## Test on Deasis score 
+
+```{r}
+library(ggplot2)
+ggplot(datapots, aes(x = Modalities, y = as.numeric(DS))) +
+  geom_boxplot(outlier.shape = NA) +
+  geom_jitter(width = 0.15, alpha = 0.7, size = 2) +
+  scale_y_continuous(limits = c(0, 5), breaks = 0:5) +
+  theme_minimal()
+
+```
+
+```{r}
+library(ggplot2)
+library(dplyr)
+
+# Calcul des pourcentages par modalité
+datapots_pct <- datapots %>%
+  group_by(Modalities, DS) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  group_by(Modalities) %>%
+  mutate(pct = n / sum(n))
+
+ggplot(datapots_pct, aes(x = Modalities, y = pct, fill = factor(DS))) +
+  
+  geom_col(
+    width = 0.9,
+    color = "black"
+  ) +
+  
+  scale_fill_manual(
+    values = c(
+      "#FDE725FF",  # score 1
+      "#5DC863FF",  # score 2
+      "#21908CFF",  # score 3
+      "#3B528BFF",  # score 4
+      "#440154FF"   # score 5
+    ),
+    name = "DS"
+  ) +
+  
+  scale_y_continuous(
+    labels = scales::percent_format(accuracy = 1),
+    expand = c(0, 0)
+  ) +
+  
+  labs(
+    x = "Traitements",
+    y = "Pourcentage (%)"
+  ) +
+  
+  theme_bw(base_size = 18) +
+  
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 16,
+      face = "bold"
+    ),
+    
+    axis.title.x = element_text(
+      size = 20,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    
+    axis.title.y = element_text(
+      size = 20,
+      face = "bold"
+    ),
+    
+    legend.title = element_text(
+      size = 18,
+      face = "bold"
+    ),
+    
+    legend.text = element_text(
+      size = 16
+    ),
+    
+    panel.grid = element_blank(),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+```
+
+
+
+
+
+```{r}
+#shapiro.test(datapots$DS)
+#bartlett.test(DS ~ Modalities, data = datapots)
+```
+The disease score (DS) is an ordinal variable. Consequently, a non‑parametric Kruskal–Wallis test was used to assess the effect of the modalities, without assuming normality. This test show us that we don't have normal distribution of our variable 
+```{r}
+kruskal.test(DS ~ Modalities, data = datapots)
+```
+we can then do all the same test that we have previsouly done but using DS as ansewr variable and using kruskal.test
+
+```{r}
+kruskal.test(DS ~ Modalities, data = datapotsinf)
+```
+```{r}
+kruskal.test(DS ~ Modalities, data = datapotsain)
+```
+The result and explinatoin are the same for this three test than the one made to see the impact on weight 
+
+```{r}
+kruskal.test(DS ~ Label, data = datapots)
+```
+

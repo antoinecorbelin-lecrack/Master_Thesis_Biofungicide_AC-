@@ -1,0 +1,261 @@
+---
+title: "DSfinal experiment"
+output: html_document
+date: "2026-05-22"
+---
+
+```{r}
+datafinal <- read.csv("C:/Users/antoi/OneDrive - Université de Lausanne/Bureau/Travail de master/final experiment/Final_exp_DS.csv", sep = ",")
+# datapots$DS = as.factor(datapots$DS)
+```
+
+```{r}
+library(ggplot2)
+
+ggplot(datafinal, aes(x = Modalities, y = 1, fill = DS)) +
+  geom_col() +
+  scale_fill_gradient(low = "yellow", high = "red") +
+  labs(
+    x = "Traitement",
+    y = "",
+    fill = "DS (%)"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.ticks.y = element_blank(),
+    axis.text.y = element_blank()
+  )
+```
+
+
+```{r}
+library(ggplot2)
+
+ggplot(datafinal, aes(x = Modalities, y = 1, fill = DS)) +
+  geom_col(width = 0.9, color = "black") +   # contour propre
+  scale_fill_gradient(
+    low = "#FDE725FF",   # jaune-vert (viridis)
+    high = "#440154FF"   # violet foncé
+  ) +
+  labs(
+    x = "Treatements",
+    y = "",
+    fill = "DS (%)"
+  ) +
+  theme_bw(base_size = 18) +   # augmente toute la police
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 16,
+      face = "bold"
+    ),
+    axis.title.x = element_text(
+      size = 20,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    legend.title = element_text(
+      size = 18,
+      face = "bold"
+    ),
+    legend.text = element_text(
+      size = 16
+    ),
+    panel.grid = element_blank(),     # enlève les lignes inutiles
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    plot.margin = margin(20, 20, 20, 20)  # marges plus larges
+  )
+
+```
+
+```{r}
+ library(ggplot2)
+library(dplyr)
+
+# Calcul des pourcentages par modalité
+datafinal_pct <- datafinal %>%
+  group_by(Modalities, DS) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  group_by(Modalities) %>%
+  mutate(pct = n / sum(n))
+
+ggplot(datafinal_pct, aes(x = Modalities, y = pct, fill = factor(DS))) +
+  
+  geom_col(
+    width = 0.9,
+    color = "black"
+  ) +
+  
+  scale_fill_manual(
+    values = c(
+      "#FDE725FF",  # score 1
+      "#5DC863FF",  # score 2
+      "#21908CFF",  # score 3
+      "#3B528BFF",  # score 4
+      "#440154FF"   # score 5
+    ),
+    name = "DS"
+  ) +
+  
+  scale_y_continuous(
+    labels = scales::percent_format(accuracy = 1),
+    expand = c(0, 0)
+  ) +
+  
+  labs(
+    x = "Treatements",
+    y = "Percentage (%)"
+  ) +
+  
+  theme_bw(base_size = 18) +
+  
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 16,
+      face = "bold"
+    ),
+    
+    axis.title.x = element_text(
+      size = 20,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    
+    axis.title.y = element_text(
+      size = 20,
+      face = "bold"
+    ),
+    
+    legend.title = element_text(
+      size = 18,
+      face = "bold"
+    ),
+    
+    legend.text = element_text(
+      size = 16
+    ),
+    
+    panel.grid = element_blank(),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+```
+
+```{r}
+kruskal.test(DS ~ Modalities, data = datafinal)
+```
+As for the pots experiment we creat to new df one with R.solani and one without
+```{r}
+datafinalinf = datafinal[datafinal$Infected == "YES", ]
+datafinalsain = datafinal[datafinal$Infected == "NO", ]
+```
+
+We then test if R.solani is the only organism that have an impact on the plant helath 
+```{r}
+kruskal.test(DS ~ Modalities, data = datafinalinf)
+```
+
+```{r}
+kruskal.test(DS ~ Modalities, data = datafinalsain)
+```
+The test could not work because all the plant that were scored have a score of 3
+
+```{r}
+# Installer le package si nécessaire
+install.packages("dunn.test")
+library(dunn.test)
+
+
+# Test de Dunn avec correction de Bonferroni
+dunn.test(datafinalinf$DS, 
+          g = datafinalinf$Modalities, 
+          method = "bonferroni",
+          kw = TRUE,
+          label = TRUE,
+          wrap = TRUE)
+```
+```{r}
+levels(as.factor(datafinalinf$Modalities))
+# ou
+unique(datafinalinf$Modalities) 
+```
+
+We can redo the graphe but with only the infected plant
+```{r}
+library(ggplot2)
+library(dplyr)
+
+# Calcul des pourcentages par modalité
+datafinal_pct <- datafinalinf %>%
+  group_by(Modalities, DS) %>%
+  summarise(n = n(), .groups = "drop") %>%
+  group_by(Modalities) %>%
+  mutate(pct = n / sum(n))
+
+ggplot(datafinal_pct, aes(x = Modalities, y = pct, fill = factor(DS))) +
+  
+  geom_col(
+    width = 0.9,
+    color = "black"
+  ) +
+  
+  scale_fill_manual(
+    values = c(
+      "#FDE725FF",  # score 1
+      "#5DC863FF",  # score 2
+      "#21908CFF",  # score 3
+      "#3B528BFF",  # score 4
+      "#440154FF"   # score 5
+    ),
+    name = "DS"
+  ) +
+  
+  scale_y_continuous(
+    labels = scales::percent_format(accuracy = 1),
+    expand = c(0, 0)
+  ) +
+  
+  labs(
+    x = "Treatements",
+    y = "Percentage (%)"
+  ) +
+  
+  theme_bw(base_size = 18) +
+  
+  theme(
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1,
+      size = 16,
+      face = "bold"
+    ),
+    
+    axis.title.x = element_text(
+      size = 20,
+      face = "bold",
+      margin = margin(t = 10)
+    ),
+    
+    axis.title.y = element_text(
+      size = 20,
+      face = "bold"
+    ),
+    
+    legend.title = element_text(
+      size = 18,
+      face = "bold"
+    ),
+    
+    legend.text = element_text(
+      size = 16
+    ),
+    
+    panel.grid = element_blank(),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+```
+
