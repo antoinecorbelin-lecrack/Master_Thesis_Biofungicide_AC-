@@ -1,5 +1,5 @@
 # Master_Thesis_Biofungicide_AC-
-Contain the code use in the master thesis Developing Metabolomics Tools to Investigate Chemical Interactions in a Consortium-Based Biocontrol System Against Rhizoctonia solani
+Contain the code used in the master thesis Developing Metabolomics Tools to Investigate Chemical Interactions in a Consortium-Based Biocontrol System Against Rhizoctonia solani.
 
 This repository contains the custom R scripts used for statistical analysis 
 and data filtering in this master's thesis (University of Neuchâtel, 2026).
